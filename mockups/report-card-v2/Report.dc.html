@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report card, both sites</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f9f9f9}
+.t{width:100%;min-width:1060px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:left;vertical-align:middle;padding:8px 10px;border-bottom:2px solid #fff;border-right:2px solid #fff;height:36px}
+.t thead th{color:#5c5c5c;font-weight:500;font-size:13px}.t thead b{display:block;font-size:18px;color:#191919}
+.t tbody th{font-weight:600;padding:2px 6px 2px 0}
+.t .na{color:#5c5c5c;font-size:13px}
+.t .x{color:#5c5c5c;font-size:13px;background:repeating-linear-gradient(135deg,#f6f6f6 0 6px,#ededed 6px 12px)}
+.v0{background:#f0918c}.v1{background:#f3a5a0}.v2{background:#f6b9b5}.v3{background:#f8cac7}.v4{background:#fad8d6}.v5{background:#fce5e3}.v6{background:#fef1f0}
+.v0::before,.v1::before,.v2::before,.v3::before,.v4::before,.v5::before,.v6::before{content:'✕ ';color:#7a1211;font-weight:700}
+.t td.v0{font-size:13px;padding:8px 6px}
+.g1{background:#eef8f0}.g2{background:#d9efdf}.g3{background:#bfe3c9}.g4{background:#9fd4ae}.g5{background:#7cc48f}
+.ok{background:#14592a;color:#fff;font-weight:600}
+.guess{outline:2px dashed #6b6b6b;outline-offset:-4px}.part{outline:2px solid #3d3d3d;outline-offset:-4px}
+.d{min-width:900px}.d tbody th{padding-left:10px}.d tbody tr>*{border-bottom:1px solid #e7e7e7}
+.p>*{background:#e3f3e7}.f>*{background:#f8cac7}
+button,input,select{font:inherit;color:#191919;border:1px solid #c2c2c2;border-radius:6px;background:#fff}
+button{min-height:44px;padding:0 14px;cursor:pointer}input,select{height:44px;padding:0 8px;box-sizing:border-box}input[type=number]{width:76px}
+input[type=radio]{width:20px;height:20px;margin:0;accent-color:#2370cd}
+section{box-sizing:border-box;background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:16px 20px;overflow-x:auto}
+.fold{padding:6px 20px}h2{margin:0;font-size:17px}h2.big{font-size:26px;line-height:1.25}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;padding:6px 0;border:0;background:none;font-weight:700;text-align:left}
+.pill{padding:3px 12px;border-radius:999px;background:#dceafb;color:#174a8a;font-size:14px;font-weight:600}
+.seg{display:flex;gap:4px;padding:4px;background:#e6e6e6;border-radius:8px}.seg button{border:0}
+.site,.group{box-sizing:border-box;display:flex;flex-direction:column;gap:14px;border-radius:12px}
+.site{padding:20px;background:#fff;border:1px solid #cfcfcf}
+.group{padding:16px;background:#f1f3f6;border:1px solid #dfe3e8;border-radius:10px}
+.group.run{background:#eaf2fc;border-color:#b9d2f0}
+.note{margin:10px 0 0;font-size:13px;color:#5c5c5c}
+.key{display:flex;align-items:center;gap:10px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 24px 20px; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 24px">Report card</h1>
+<section class="fold">
+<h2><button type="button" class="head" onClick="{{toggleArrivals}}" aria-expanded="{{arrivalsOpen}}">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="transform: rotate({{arrivalsTurn}})"><path d="M3 1l6 5-6 5z" fill="#191919"></path></svg>
+How do visitors arrive?
+<sc-if value="{{arrivalsClosed}}" hint-placeholder-val="{{ false }}"><span class="pill">{{picked}}</span></sc-if>
+<span style="font-size: 13px; font-weight: 400; color: #5c5c5c">Used for all sites</span>
+</button></h2>
+<sc-if value="{{arrivalsOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 8px 0 10px">
+<sc-for list="{{patterns}}" as="p" hint-placeholder-count="5">
+<label style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid {{p.border}}; border-radius: 8px; background: {{p.bg}}; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><input type="radio" name="pattern" checked="{{p.on}}" onChange="{{p.pick}}"> {{p.name}}</span>
+<span aria-hidden="true" style="display: flex; align-items: flex-end; gap: 3px; height: 64px; border-bottom: 1px solid #8a8a8a">
+<sc-for list="{{p.bars}}" as="b" hint-placeholder-count="10"><span style="flex: 1; height: {{b.h}}; background: {{p.color}}"></span></sc-for>
+</span>
+<span style="font-size: 13px; line-height: 1.4">{{p.about}}</span>
+<span style="margin-top: auto; font-size: 13px; color: #5c5c5c">Busiest second: <strong style="color: #191919">{{p.peak}}</strong> visitors</span>
+</label>
+</sc-for>
+</div>
+<p class="note" style="margin: 0 0 10px">Each chart shows 1,000 visitors over 10 seconds, as an example. The charts use different scales, so compare the busiest second.</p>
+</sc-if>
+</section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px">
+<div class="seg" role="group" aria-label="Site to show">
+<sc-for list="{{sites}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="background: {{t.bg}}; font-weight: {{t.weight}}">{{t.name}}</button></sc-for>
+</div>
+<button type="button">Add a target site</button>
+</div>
+<div class="site">
+<h2 style="font-size: 26px; line-height: 1.25">{{siteName}}</h2>
+<div class="group">
+<h2 style="font-size: 20px">Test settings</h2>
+<section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><label>Address <input type="url" value="{{address}}" style="width: 200px"></label></sc-if>
+<label>Goal <input type="number" value="{{goal}}" onInput="{{typeGoal}}"> visitors</label>
+<label>within <input type="number" value="{{seconds}}" onInput="{{typeSeconds}}"> seconds</label>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}"><label>Test up to <input type="number" value="256"> PHP workers</label></sc-if>
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><label>Server has <input type="number" value="{{serverWorkers}}"> PHP workers</label></sc-if>
+<button type="button" style="margin-left: auto; background: #2370cd; border-color: #2370cd; color: #fff; font-weight: 600">Auto test all pages</button>
+</div>
+<p class="note">Visitors in the next test: {{nextSizes}}.</p>
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><p class="note" style="margin-top: 2px">Enter the total number of PHP workers configured on the server. This does not change the server. On Laravel Cloud, it is the Limit in the Web workers chart, under Metrics. Keep the number fixed during a test.</p></sc-if>
+</section>
+<section class="fold">
+<h2><button type="button" class="head" onClick="{{togglePages}}" aria-expanded="{{pagesOpen}}">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="transform: rotate({{pagesTurn}})"><path d="M3 1l6 5-6 5z" fill="#191919"></path></svg>
+Which pages do visitors arrive at?
+<sc-if value="{{pagesClosed}}" hint-placeholder-val="{{ false }}"><span class="pill">{{pageCount}}</span></sc-if>
+</button></h2>
+<sc-if value="{{editPages}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px">
+<sc-for list="{{pageList}}" as="p" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<input type="text" value="{{p.path}}" aria-label="Page path" style="width: 130px">
+<select aria-label="Who can open it"><option>{{p.access}}</option><option>{{p.otherAccess}}</option></select>
+<label>Text that proves it loaded <input type="text" value="{{p.proof}}" style="width: 170px"></label>
+<label>Floodgate admits <input type="number" value="{{p.admits}}" placeholder="none"> per minute</label>
+<button type="button" aria-label="{{p.removeLabel}}">Remove</button>
+</div>
+</sc-for>
+<div><button type="button">Add a page</button></div>
+<p class="note" style="margin: 0">Pages are tested one at a time. Pages for signed-in visitors need test accounts. A response without the proof text counts as an error, for example when a visitor is sent to the login page instead. If a page is behind Floodgate, enter the admit rate set there; this does not change Floodgate.</p>
+</div>
+</sc-if>
+<sc-if value="{{fixedPages}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 4px 0 12px">{{pageNames}}. These pages are built into the calibration site and are tested one at a time.</p>
+</sc-if>
+</section>
+<section>
+<h2 style="margin-bottom: 6px">Pass criteria</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div><strong>All pages:</strong> no errors</div>
+<div><strong>Fast pages:</strong> 95% within <input type="number" value="{{rule0}}" onInput="{{typeRule0}}" aria-label="Seconds for 95% of fast pages"> s, all within <input type="number" value="{{rule1}}" onInput="{{typeRule1}}" aria-label="Seconds for all fast pages"> s</div>
+<div><strong>Slow pages:</strong> 95% within <input type="number" value="{{rule2}}" onInput="{{typeRule2}}" aria-label="Times baseline for 95% of slow pages">× baseline, all within <input type="number" value="{{rule3}}" onInput="{{typeRule3}}" aria-label="Times baseline for all slow pages">× baseline</div>
+</div>
+<p style="margin: 10px 0 0"><strong>Starting point:</strong> {{startName}}. Its single-visitor response times are the baselines for the next test.</p>
+<p class="note" style="margin-top: 6px">Breaking any rule is a failure. The longer of the fast and slow limits applies. Limits stay the same when a page gets faster. A page added later uses the baseline from its own first run. Response times that keep rising, or a slow waiting page, are also failures. Time in the Floodgate queue does not count.</p>
+</section>
+</div>
+<div class="group run">
+<div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<label style="font-size: 20px; font-weight: 700">Run from <select onChange="{{pickRun}}" value="{{runId}}" style="min-width: 260px; margin-left: 6px; font-size: 15px; font-weight: 600"><sc-for list="{{runList}}" as="r" hint-placeholder-count="4"><option value="{{r.id}}">{{r.label}}</option></sc-for></select></label>
+<input type="text" value="{{draft}}" onInput="{{typeDraft}}" aria-label="Comment for this run" placeholder="What changed?" style="flex: 1 1 260px; max-width: 460px">
+<button type="button" onClick="{{saveSnap}}" style="font-weight: 600">{{saveLabel}}</button>
+<sc-if value="{{canStart}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{useStart}}">Use as starting point</button></sc-if>
+</div>
+<p style="margin: 14px 0 0; font-size: 20px; line-height: 1.35; font-weight: 700">{{verdict}}</p>
+<p style="margin: 2px 0 0; font-size: 16px">{{fixFirst}}</p>
+<p style="margin: 8px 0 0; color: #4a4a4a">{{runAbout}}</p>
+<sc-if value="{{differs}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-weight: 600; color: #7a4a00">The settings above have changed since this run. Test again to see results for them.</p></sc-if>
+</div>
+<section>
+<h2 class="big">{{mainQuestion}}</h2>
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><p style="margin: 4px 0 0; font-size: 17px">Weakest page: <strong>{{weakest}}</strong></p></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin: 14px 0 16px">
+<div class="key" style="font-size: 16px; font-weight: 600"><span style="padding: 5px 13px; border: 1px solid #8a8a8a; font-weight: 400">{{hundred}}</span><span>= most {{unit}} that passed</span></div>
+<div class="key"><span class="ok" style="padding: 6px 14px">✓</span> Passes the goal</div>
+<div class="key"><span style="padding: 6px 22px; background: linear-gradient(90deg, #fef1f0, #f0918c); color: #7a1211; font-weight: 700">✕</span> Fails the goal; darker is further from it</div>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}"><div class="key"><span class="guess" style="width: 56px; height: 32px; background: #fad8d6"></span> Assumed: passed with fewer workers, not tested again</div></sc-if>
+<div class="seg" role="group" aria-label="Show visitors" style="margin-left: auto">
+<button type="button" onClick="{{showTen}}" aria-pressed="{{isTen}}" style="background: {{tenBg}}; font-weight: {{tenWeight}}">Per 10 seconds</button>
+<button type="button" onClick="{{showOne}}" aria-pressed="{{isOne}}" style="background: {{oneBg}}; font-weight: {{oneWeight}}">Per second, average</button>
+</div>
+</div>
+<table class="t">
+<thead><tr><th scope="col" style="width: 19%">{{pageHead}}</th><sc-for list="{{cols}}" as="c" hint-placeholder-count="1"><th scope="col" style="width: {{c.width}}"><b>{{c.n}}</b>{{c.word}}</th></sc-for><sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><th scope="col" style="width: 20%">Floodgate</th><th scope="col">What failed first</th></sc-if></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="5">
+<tr><th scope="row"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="width: 100%; padding: 4px 10px; line-height: 1.3; text-align: left; font-weight: 600; border: 2px solid {{p.border}}; background: {{p.bg}}">{{p.name}}</button></th><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="1"><td class="{{c.cls}}" title="{{c.tip}}">{{c.text}}</td></sc-for><sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><td>{{p.gateState}}</td><td>{{p.why}}</td></sc-if></tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; font-size: 14px"><strong>Why 512 is not available:</strong> this Mac has memory for about 350 workers.</p></sc-if>
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 0 0; font-size: 14px">Each page is tested alone. Pages visited at the same time share the server, so each can handle fewer visitors than shown.</p></sc-if>
+<p class="note" style="margin-top: 4px">Surge sizes: {{sizeList}} {{unit}}. {{procedure}} Select a page for its details.</p>
+</section>
+<section>
+<h2 class="big">How long until all {{runGoal}} visitors are served{{withGate}}?</h2>
+<p style="margin: 4px 0 12px; color: #5c5c5c">Each box is the time until the last visitor is served. Floodgate is a waiting room: it lets visitors in at a set rate and holds the rest in line.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 14px">
+<div class="key"><span style="width: 56px; height: 32px; background: linear-gradient(90deg, #eef8f0, #7cc48f)"></span> Tested and passed; darker is a shorter wait</div>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}"><div class="key"><span class="part" style="width: 56px; height: 32px; background: #d9efdf"></span> Rate tested, finish time calculated</div></sc-if>
+<div class="key"><span class="guess" style="width: 56px; height: 32px; background: #d9efdf"></span> Calculated, not tested</div>
+</div>
+<sc-if value="{{isTarget}}" hint-placeholder-val="{{ true }}">
+<table class="t">
+<thead><tr><th scope="col" style="width: 19%">Page</th><th scope="col" style="width: 40%"><b>Current settings</b>tested</th><th scope="col"><b>Forecast with Floodgate</b>calculated</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="5">
+<tr><th scope="row" style="padding-left: 12px">{{p.name}}</th><td class="{{p.now.cls}}">{{p.now.text}}</td><td class="{{p.forecast.cls}}">{{p.forecast.text}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</sc-if>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
+<table class="t">
+<thead><tr><th scope="col" style="width: 19%">Page</th><sc-for list="{{cols}}" as="c" hint-placeholder-count="1"><th scope="col" style="width: {{c.width}}"><b>{{c.n}}</b>{{c.word}}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="p" hint-placeholder-count="5">
+<tr><th scope="row" style="padding-left: 12px">{{p.name}}</th><sc-for list="{{p.gates}}" as="c" hint-placeholder-count="1"><td class="{{c.cls}}" title="{{c.tip}}">{{c.text}}</td></sc-for></tr>
+</sc-for>
+</tbody>
+</table>
+</sc-if>
+<p class="note">{{gateNote}}</p>
+</section>
+<section>
+<h2 class="big">{{sel.name}}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 18px; font-size: 13px; color: #5c5c5c">
+<sc-for list="{{sel.costs}}" as="c" hint-placeholder-count="6"><div><strong style="display: block; font-size: 22px; line-height: 1.3; color: #191919">{{c.value}}</strong>{{c.label}}</div></sc-for>
+</div>
+<p style="margin: 0 0 16px">{{sel.limits}}</p>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}">
+<h2 style="margin-bottom: 4px">By number of workers</h2>
+<table class="t d">
+<thead><tr><th scope="col" style="width: 12%">PHP workers</th><th scope="col" style="width: 25%">Largest surge without Floodgate</th><th scope="col" style="width: 20%">1,000 visitors without Floodgate</th><th scope="col" style="width: 26%">1,000 visitors with Floodgate</th><th scope="col" style="width: 17%"><br></th></tr></thead>
+<tbody>
+<sc-for list="{{sel.byWorkers}}" as="w" hint-placeholder-count="1"><tr><th scope="row">{{w.n}}</th><td>{{w.most}}</td><td>{{w.goal}}</td><td>{{w.gate}}</td><td><sc-if value="{{w.canTest}}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="{{w.testLabel}}">Test with Floodgate</button></sc-if></td></tr></sc-for>
+</tbody>
+</table>
+</sc-if>
+<sc-if value="{{sel.hasSurges}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 6px"><h2>{{sel.surgeTitle}}</h2>
+<sc-if value="{{isCal}}" hint-placeholder-val="{{ false }}"><div class="seg" role="group" aria-label="Number of PHP workers"><sc-for list="{{sel.choices}}" as="c" hint-placeholder-count="1"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="background: {{c.bg}}; font-weight: {{c.weight}}">{{c.n}}</button></sc-for></div><strong>workers</strong></sc-if></div>
+<table class="t d">
+<thead><tr><th scope="col" style="width: 16%">Visitors in 10 seconds</th><th scope="col" style="width: 12%">Result</th><th scope="col" style="width: 20%">Errors</th><th scope="col" style="width: 18%">95% of responses within</th><th scope="col" style="width: 18%">All responses within</th><th scope="col" style="width: 16%">Waited in Floodgate</th></tr></thead>
+<tbody>
+<sc-for list="{{sel.surges}}" as="r" hint-placeholder-count="5"><tr class="{{r.cls}}"><th scope="row">{{r.n}}</th><td>{{r.result}}</td><td>{{r.errors}}</td><td>{{r.most}}</td><td>{{r.all}}</td><td>{{r.queued}}</td></tr></sc-for>
+</tbody>
+</table>
+</sc-if>
+</section>
+</div>
+<section class="fold" style="flex: none">
+<h2 style="font-size: 20px"><button type="button" class="head" onClick="{{toggleProgress}}" aria-expanded="{{progressOpen}}">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="transform: rotate({{progressTurn}})"><path d="M3 1l6 5-6 5z" fill="#191919"></path></svg>
+Progress
+<sc-if value="{{progressClosed}}" hint-placeholder-val="{{ false }}"><span class="pill">{{snapCount}}</span></sc-if>
+</button></h2>
+<sc-if value="{{progressOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0 14px">
+<div class="seg" role="group" aria-label="Runs to list"><button type="button" onClick="{{onlySnaps}}" aria-pressed="{{isSnaps}}" style="background: {{snapsBg}}; font-weight: {{snapsWeight}}">Snapshots</button><button type="button" onClick="{{everyRun}}" aria-pressed="{{isEvery}}" style="background: {{everyBg}}; font-weight: {{everyWeight}}">All runs</button></div>
+<div class="seg" role="group" aria-label="Measurement to compare" style="margin-left: auto"><sc-for list="{{measures}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="background: {{m.bg}}; font-weight: {{m.weight}}">{{m.name}}</button></sc-for></div>
+</div>
+<table class="t">
+<thead><tr><th scope="col" style="width: 32%">Newest first</th><sc-for list="{{pageList}}" as="p" hint-placeholder-count="5"><th scope="col">{{p.name}}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{snaps}}" as="n" hint-placeholder-count="4"><tr><th scope="row" style="padding: 6px 10px 6px 0">{{n.comment}}<span style="display: block; font-size: 13px; font-weight: 400; color: #5c5c5c">{{n.about}}</span><span style="display: block; font-size: 13px; font-weight: 600; color: #7a4a00">{{n.warn}}</span></th><sc-for list="{{n.cells}}" as="c" hint-placeholder-count="5"><td class="{{c.cls}}">{{c.text}}<span style="display: block; font-size: 13px; font-weight: 400">{{c.was}}</span></td></sc-for></tr></sc-for>
+</tbody>
+</table>
+<p class="note" style="margin-bottom: 10px">{{measureNote}} Every run is kept. A snapshot is a run with a comment. Each run is compared with the last finished run in this list that had the same goal, arrival pattern and pass limits.</p>
+</sc-if>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4300}}'>
+const SHAPES = [
+['even', 'Even', 'The same number every second. Best for comparing runs.', [100, 100, 100, 100, 100, 100, 100, 100, 100, 100]],
+['random', 'Random', 'Independent visitors at a steady average rate, with natural clusters and gaps.', [104, 91, 118, 97, 83, 109, 96, 112, 88, 102]],
+['wave', 'Wave', 'Builds up to a peak in the middle, then falls away.', [10, 33, 84, 157, 214, 214, 157, 84, 33, 10]],
+['rush', 'Sharp rush', 'Most arrive right after a shared start, followed by latecomers. Suggested.', [171, 281, 189, 126, 85, 57, 38, 26, 17, 11]],
+['once', 'All at once', 'Everyone in the first second. The hardest case.', [1000, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+];
+const SIZES = [10, 25, 50, 100, 250, 500, 1000], GOAL = 1000, CORES = 12;
+// (ai) cost: processor, database, Redis, other waiting (ms), memory (MB).
+const CAL = [
+{ id: 'none', name: 'No added delay', base: 0.02, cost: [15, 1, 1, 3, 23] },
+{ id: 'half', name: '0.5-second delay', base: 0.5, cost: [5, 0, 0, 495, 23] },
+{ id: 'cpu', name: 'Processor-bound, 0.5 seconds', base: 0.5, cost: [500, 0, 0, 0, 23], busy: true },
+{ id: 'd1', name: '1-second delay', base: 1, cost: [5, 0, 0, 995, 23] },
+{ id: 'd2', name: '2-second delay', base: 2, cost: [5, 0, 0, 1995, 23] },
+{ id: 'd5', name: '5-second delay', base: 5, cost: [5, 0, 0, 4995, 23] },
+{ id: 'd10', name: '10-second delay', base: 10, cost: [5, 0, 0, 9995, 23] }
+];
+const TARGET = [
+{ id: 'home', name: 'Home', path: '/', proof: 'Welcome', base: 0.12, cost: [90, 20, 5, 5, 38] },
+{ id: 'login', name: 'Login', path: '/login', proof: 'Sign in', base: 0.48, cost: [170, 280, 10, 20, 42] },
+{ id: 'register', name: 'Registration', path: '/register', proof: 'Create your account', base: 0.51, cost: [180, 300, 10, 20, 44], breaks: true },
+{ id: 'dash', name: 'Dashboard', path: '/dashboard', signed: true, proof: 'Your courses', base: 0.62, cost: [210, 380, 10, 20, 52] },
+{ id: 'chat', name: 'Chat', path: '/chat', signed: true, proof: 'New message', base: 0.9, cost: [90, 160, 10, 640, 48] }
+];
+// (ai) slow: pages whose cost was different in that run. gate: pages behind Floodgate, with the admit rate the developer entered.
+// (ai) done: pages finished before a stop. from: the starting point whose baselines set this run's limits, kept with the run.
+const CAL_RUNS = [{ id: 'c1', from: 'c1', at: 'Dec 30', comment: 'Starting point', pattern: 'rush', workers: [1, 2, 4, 8, 16, 32, 64, 128, 256] }];
+const TARGET_RUNS = [
+{ id: 't8', from: 't2', at: 'Dec 30', comment: 'Added Floodgate to login and registration', pattern: 'rush', workers: [68], slow: { chat: [0.8, [90, 60, 10, 640, 48]] }, gate: { login: 1500, register: 1500 } },
+{ id: 't7', from: 't2', at: 'Dec 29', comment: '', pattern: 'rush', workers: [68], slow: { chat: [0.8, [90, 60, 10, 640, 48]] } },
+{ id: 't6', from: 't2', at: 'Dec 22', comment: 'Doubled the workers again', pattern: 'rush', workers: [68] },
+{ id: 't5', from: 't2', at: 'Dec 20', comment: '', pattern: 'rush', workers: [34], done: ['home', 'login'] },
+{ id: 't4', from: 't2', at: 'Dec 15', comment: 'Doubled the workers', pattern: 'rush', workers: [34] },
+{ id: 't3', from: 't2', at: 'Dec 8', comment: 'Fixed the slow dashboard query', pattern: 'rush', workers: [17] },
+{ id: 't2', from: 't2', at: 'Dec 5', comment: 'Starting point', pattern: 'rush', workers: [17], slow: { dash: [0.95, [210, 710, 10, 20, 52]] } },
+{ id: 't1', from: 't1', at: 'Dec 3', comment: '', pattern: 'even', workers: [17], slow: { dash: [0.95, [210, 710, 10, 20, 52]] } }
+];
+const SECOND = [
+{ id: 'home', name: 'Home', path: '/', proof: 'Welcome', base: 0.2, cost: [120, 60, 5, 15, 36] },
+{ id: 'login', name: 'Login', path: '/login', proof: 'Sign in', base: 0.35, cost: [150, 180, 5, 15, 40] },
+{ id: 'schedule', name: 'Schedule', path: '/schedule', signed: true, proof: 'This week', base: 0.7, cost: [160, 510, 10, 20, 46] }
+];
+const SECOND_RUNS = [
+{ id: 's2', from: 's1', at: 'Dec 28', comment: 'Cached the schedule', pattern: 'rush', workers: [10] },
+{ id: 's1', from: 's1', at: 'Dec 18', comment: 'Starting point', pattern: 'rush', workers: [10], slow: { schedule: [1.4, [170, 1200, 10, 20, 46]] } }
+];
+// (ai) Each site is a separate project: nothing is shared or compared between them. start: the starting point for the next test.
+const SITES = {
+cal: { name: 'Calibration site', pages: CAL, runs: CAL_RUNS, start: 'c1' },
+first: { name: 'First site', address: 'https://[FIRST SITE]', pages: TARGET, runs: TARGET_RUNS, start: 't2' },
+second: { name: 'Second site', address: 'https://[SECOND SITE]', pages: SECOND, runs: SECOND_RUNS, start: 's1' }
+};
+// (ai) Real admit rates measured on this Mac with 8 workers and even arrivals. true = the whole wait was tested.
+const REAL = { half: [440, '2 min 19 s', true], cpu: [410, '2 min 29 s', true], d1: [210, '4 min 47 s', false], d10: [45, '22 min', false] };
+const num = (n) => Number(n).toLocaleString('en-US');
+const secs = (n) => n.toFixed(n < 0.1 ? 2 : 1) + ' s';
+const shapeOf = (id) => SHAPES.find((x) => x[0] === id) || SHAPES[3];
+const nextSize = (m) => SIZES.find((n) => n > m);
+const waitText = (m) => (m >= 57 ? ((h) => h + (h === 1 ? ' hour' : ' hours'))(Number((m / 60).toFixed(1))) : m >= 5 ? Math.round(m) + ' min' : ((s) => (s >= 60 ? Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : '') : s + ' s'))(Math.max(15, Math.round(m * 12) * 5)));
+const servedText = (seconds) => (seconds < 60 ? Math.round(seconds) + ' s' : waitText(seconds / 60));
+const rough = (n) => num(n >= 1000 ? Math.round(n / 100) * 100 : n >= 100 ? Math.round(n / 10) * 10 : n);
+// (ai) A time and its limit, with enough decimals to tell them apart.
+const versus = (value, limit) => { let d = 1; while (d < 3 && value.toFixed(d) === limit.toFixed(d)) d++; return value.toFixed(d) + ' s, limit ' + limit.toFixed(d) + ' s'; };
+const RULES = ['1', '2', '2', '4'];
+// (ai) Estimated admit rate, from the page's time and the number of workers. Not a test result.
+const estimate = (p, w) => Math.max(5, Math.round((p.id === 'd10' ? 0.92 : 0.46) * 60 * (p.busy ? Math.min(w, CORES) : w) / p.base / 5) * 5);
+// (ai) Sample result for one surge: visitors take the next free worker in order, and every request takes the same time.
+// (ai) With Floodgate, visitors are first let in at its rate, and that wait is not part of the response time.
+const surge = (p, limits, workers, n, pattern, rate) => {
+const counts = shapeOf(pattern)[3], total = counts.reduce((a, b) => a + b, 0), slots = p.busy ? Math.min(workers, CORES) : workers;
+const start = [], took = []; let i = 0, before = 0, dropped = 0, letIn = -1e9, queued = 0;
+for (let k = 0; k < n; k++) {
+const q = (k + 0.5) / n * total;
+while (q > before + counts[i]) { before += counts[i]; i++; }
+const came = i + (q - before) / counts[i], at = rate ? Math.max(came, letIn + 60 / rate) : came;
+letIn = at; if (at - came > 0.05) queued++;
+start[k] = Math.max(at, k >= slots ? start[k - slots] + p.base : 0);
+if (start[k] - at > 10) dropped++; else took.push(start[k] - at + p.base);
+}
+took.sort((a, b) => a - b);
+const most = took[Math.ceil(0.95 * took.length) - 1], all = took[took.length - 1];
+const slow = most > limits[0] + 0.001 || all > limits[1] + 0.001, errors = slow && p.breaks ? Math.round(n * 0.07) : dropped;
+const ok = !slow && !errors, kind = p.breaks ? 'HTTP 500' : 'dropped connections';
+const why = ok ? '' : errors ? num(errors) + ' errors (' + kind + ')' : most > limits[0] ? '95% took up to ' + versus(most, limits[0]) : 'Slowest took ' + versus(all, limits[1]);
+return { workers, n, ok, errors, kind, most, all, why, queued, last: start[n - 1] + p.base, over: Math.max(errors ? 9 : 0, most / limits[0], all / limits[1]) };
+};
+// (ai) One page in one run: the same steps as the auto test. More visitors after a pass, more workers after a failure, never back to fewer visitors.
+const runPage = (page, run, first) => {
+const changed = (r) => (r.slow && r.slow[page.id] ? { ...page, base: r.slow[page.id][0], cost: r.slow[page.id][1] } : page);
+const p = changed(run), from = changed(first).base, limits = [Math.max(1, 2 * from), Math.max(2, 4 * from)], rate = (run.gate || {})[page.id] || 0;
+if (run.done && !run.done.includes(page.id)) return { ...p, limits, from, rate, skipped: true, ran: [], byWorkers: {} };
+const ran = [], byWorkers = {}; let step = 0;
+for (const w of run.workers) {
+let passed = false;
+while (step < SIZES.length) { const r = surge(p, limits, w, SIZES[step], run.pattern, rate); ran.push(r); if (!r.ok) break; passed = true; step++; }
+byWorkers[w] = { most: step ? SIZES[step - 1] : 0, assumed: !passed && step > 0 };
+if (step === SIZES.length) break;
+}
+// (ai) Target sites: one more surge halfway between the largest pass and the failure. The calibration table keeps its fixed sizes.
+if (run.workers.length === 1 && step > 0 && step < SIZES.length) {
+const half = surge(p, limits, run.workers[0], Math.round((SIZES[step - 1] + SIZES[step]) / 2), run.pattern, rate);
+ran.push(half); ran.sort((a, b) => a.n - b.n);
+if (half.ok) byWorkers[run.workers[0]].most = half.n;
+}
+return { ...p, limits, from, rate, ran, byWorkers };
+};
+class Component extends DCLogic {
+state = { site: 'first', perSecond: false, pattern: 'rush', arrivals: true, pages: true, progress: true, calWorkers: 8, pageOf: { cal: 'half' }, runOf: {}, goalOf: {}, secondsOf: {}, rulesOf: {}, startOf: {},
+comments: {}, draft: null, measure: 0, every: false };
+keep(map, value) { this.setState({ [map]: { ...this.state[map], [this.state.site]: value } }); }
+componentDidMount() {
+// (ai) Reading or saving can be refused, for example in a private window. Then everything simply starts open.
+try {
+this.setState({ progress: localStorage.getItem('smite-progress') !== 'closed', arrivals: localStorage.getItem('smite-arrivals') !== 'closed', pages: localStorage.getItem('smite-pages') !== 'closed',
+pattern: localStorage.getItem('smite-pattern') || 'rush', site: SITES[localStorage.getItem('smite-site')] ? localStorage.getItem('smite-site') : 'first' });
+} catch (e) {}
+}
+save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+fold(name) { const open = !this.state[name]; this.setState({ [name]: open }); this.save('smite-' + name, open ? 'open' : 'closed'); }
+choose(pattern) { this.setState({ pattern }); this.save('smite-pattern', pattern); }
+show(site) { this.setState({ site, draft: null, measure: 0 }); this.save('smite-site', site); }
+results(site, run) {
+this.kept = this.kept || {};
+if (!this.kept[run.id]) this.kept[run.id] = site.pages.map((p) => runPage(p, run, site.runs.find((r) => r.id === run.from)));
+return this.kept[run.id];
+}
+gate(p, run, w, cal) {
+if (p.skipped) return { text: 'Not tested', cls: 'na' };
+const at = p.byWorkers[w];
+if (p.rate) { const end = p.ran[p.ran.length - 1]; return end.ok ? { text: servedText(end.last), tested: true, cls: end.last < 60 ? 'g5' : end.last < 294 ? 'g4' : 'g3' } : { text: 'Not all served', cls: 'v0' }; }
+if (!at || at.most === GOAL) return { text: 'Not needed', cls: 'na' };
+if (cal && p.id === 'd10' && w === 1) return { text: 'No safe rate', cls: 'v0', tested: true };
+const real = cal && w === 8 && REAL[p.id];
+const rate = real ? real[0] : estimate(p, w), time = GOAL / rate, tested = !!real && real[2], part = !!real && !real[2];
+const shade = time < 1 ? 5 : time < 4.9 ? 4 : time < 14 ? 3 : time < 57 ? 2 : 1;
+return { text: real ? real[1] : waitText(time), rate, tested, part, guess: !tested, cls: 'g' + shade + (tested ? '' : part ? ' part' : ' guess') };
+}
+renderVals() {
+const s = this.state, cal = s.site === 'cal', one = s.perSecond, site = SITES[s.site];
+const goalText = s.goalOf[s.site] === undefined ? '1000' : s.goalOf[s.site], secondsText = s.secondsOf[s.site] === undefined ? '10' : s.secondsOf[s.site];
+const runs = site.runs.map((r) => ({ ...r, comment: s.comments[r.id] !== undefined ? s.comments[r.id] : r.comment }));
+const run = runs.find((r) => r.id === s.runOf[s.site]) || runs[0];
+const show = (n) => num(one ? n / 10 : n), unit = one ? 'visitors per second' : 'visitors per 10 seconds';
+const shade = (m) => 'v' + SIZES.filter((n) => n <= m).length;
+const box = (m, assumed) => (m === GOAL ? { cls: 'ok', text: '✓ ' + show(m), tip: '' } : { cls: shade(m) + (assumed ? ' guess' : ''), text: m ? show(m) : 'Under ' + show(10), tip: assumed ? 'Passed with fewer workers; not tested again' : '' });
+const workers = cal ? run.workers.concat(512) : run.workers;
+const cell = (p, w) => (p.skipped ? { cls: 'na', text: 'Not tested', tip: '' } : w === 512 ? { cls: 'x', text: 'Not available', tip: 'This Mac has memory for about 350 workers' } : p.byWorkers[w] ? box(p.byWorkers[w].most, p.byWorkers[w].assumed) : { cls: 'na', text: 'Not needed', tip: 'Passes the goal with fewer workers' });
+const firstFail = (p) => p.ran.find((r) => !r.ok);
+const pages = this.results(site, run), w0 = run.workers[0];
+const rank = (p) => (p.skipped ? 1e9 : p.byWorkers[w0].most * 100 - (firstFail(p) ? Math.min(99, firstFail(p).over) : 0));
+const sorted = cal ? pages : [...pages].sort((a, b) => rank(a) - rank(b));
+const p = pages.find((x) => x.id === s.pageOf[s.site]) || sorted[0];
+// (ai) Floodgate hides what a page can handle by itself, so the last result from before it was added stays in view.
+const beforeGate = (x) => { for (const r of runs.slice(runs.indexOf(run) + 1)) { const y = this.results(site, r).find((o) => o.id === x.id); if (!y.skipped && !y.rate) return '. Before Floodgate: ' + show(y.byWorkers[r.workers[0]].most) + ' (' + r.at + ')'; } return ''; };
+const rows = sorted.map((x) => { const on = x.id === p.id, f = firstFail(x), g = this.gate(x, run, w0, cal), end = x.ran[x.ran.length - 1];
+return { name: x.name, on, border: on ? '#2370cd' : '#d6d6d6', bg: on ? '#eef5fd' : '#ffffff', pick: () => this.keep('pageOf', x.id),
+cells: workers.map((w) => cell(x, w)), gates: workers.map((w) => (w === 512 ? cell(x, w) : { tip: '', ...this.gate(x, run, w, cal) })),
+why: x.skipped ? 'Not tested: the run was stopped' : f ? 'At ' + show(f.n) + ': ' + f.why : 'Nothing' + (x.rate ? beforeGate(x) : ''),
+gateState: x.skipped ? '' : x.rate ? 'On, ' + num(x.rate) + ' per minute' : 'Not seen',
+now: !end ? { cls: 'na', text: 'Not tested' } : end.ok ? { cls: end.last < 60 ? 'g5' : end.last < 294 ? 'g4' : 'g3', text: servedText(end.last) + (x.rate ? ', Floodgate at ' + num(x.rate) + ' per minute' : '') }
+: { cls: 'v4', text: end.n < GOAL ? 'Failed at ' + num(end.n) + ' visitors' : end.errors ? 'Failed: errors' : 'Failed: responses too slow' },
+forecast: x.rate ? { cls: 'na', text: '–' } : { cls: g.cls, text: g.text + (g.rate ? ', at about ' + rough(g.rate) + ' per minute' : '') } }; });
+const tried = [...new Set(p.ran.map((r) => r.workers))], pickedW = cal && tried.includes(s.calWorkers) ? s.calWorkers : tried[tried.length - 1];
+const over = (value, limit) => (value > limit + 0.001 ? versus(value, limit) : secs(value));
+const labels = ['Processor', 'Database', 'Redis', 'Other waiting', 'Memory per worker'];
+const sel = { name: p.path ? p.name + ' (' + p.path + ')' : p.name, hasSurges: tried.length > 0, surgeTitle: cal ? 'Every surge tested with' : 'Every surge tested with ' + w0 + ' workers' + (p.rate ? ', behind Floodgate' : ''),
+limits: 'Limits: 95% within ' + secs(p.limits[0]) + ', all within ' + secs(p.limits[1]) + '. Set from the ' + runs.find((r) => r.id === run.from).at + ' run, when the baseline was ' + p.from.toFixed(2) + ' s.' + (p.rate ? ' Floodgate admits ' + num(p.rate) + ' per minute, as entered. The estimate for this page is about ' + rough(estimate(p, w0)) + ', calculated, not tested.' : ''),
+costs: [{ label: 'Baseline, one visitor', value: p.skipped ? 'Not tested' : p.base.toFixed(2) + ' s' }].concat(labels.map((label, i) => ({ label, value: p.skipped ? 'Not tested' : num(p.cost[i]) + (i === 4 ? ' MB' : ' ms') }))),
+byWorkers: workers.map((w) => { const c = cell(p, w), r = p.byWorkers[w], g = w === 512 ? c : this.gate(p, run, w, cal), idle = !r;
+const here = p.ran.filter((x) => x.workers === w && !x.ok)[0];
+return { n: w, most: idle ? c.text : (r.most ? num(r.most) : 'Under 10') + (r.assumed ? ', assumed' : '') + (here ? '; failed at ' + num(here.n) : ''),
+goal: idle ? c.text : r.most === GOAL ? '✓ Passed' : here && here.n === GOAL ? '✕ Failed' : '✕ Failed at a smaller surge',
+gate: g.rate ? (g.tested ? '✓ Passed in ' : g.part ? 'Rate tested; finish calculated: ' : 'Calculated: ') + g.text + ', at ' + num(g.rate) + ' per minute' : g.text, canTest: !!g.rate && !g.tested && !g.part, testLabel: 'Test with Floodgate at ' + w + ' workers' }; }),
+choices: tried.map((n) => ({ n, on: n === pickedW, bg: n === pickedW ? '#ffffff' : 'transparent', weight: n === pickedW ? 600 : 400, pick: () => this.setState({ calWorkers: n }) })),
+surges: p.ran.filter((r) => r.workers === pickedW).map((r) => ({ n: num(r.n), cls: r.ok ? 'p' : 'f', result: r.ok ? '✓ Passed' : '✕ Failed', errors: r.errors ? num(r.errors) + ' (' + r.kind + ')' : '0', most: over(r.most, p.limits[0]), all: over(r.all, p.limits[1]), queued: p.rate ? num(r.queued) + ' visitors' : 'None seen' })) };
+// (ai) Progress: every value is looked up by page, and compared only with an older run that used the same settings.
+const names = cal ? ['Workers needed', 'Baseline'] : ['Visitors handled', 'With Floodgate', 'Baseline'], kind = names[Math.min(s.measure, names.length - 1)];
+const read = (r, id) => { const x = this.results(site, r).find((y) => y.id === id), w = r.workers[0];
+if (x.skipped) return null;
+if (kind === 'Baseline') return { cls: 'na', text: x.base.toFixed(2) + ' s' };
+if (kind === 'With Floodgate') return this.gate(x, r, w, cal);
+if (kind === 'Visitors handled') return { ...box(x.byWorkers[w].most, false), gated: !!x.rate };
+const need = r.workers.find((n) => x.byWorkers[n] && x.byWorkers[n].most === GOAL);
+return need ? { cls: 'ok', text: '✓ ' + need } : { cls: 'v4', text: 'Fails at 256' }; };
+const listed = runs.filter((r) => s.every || r.comment), idList = site.pages;
+const about = (r) => r.at + ', ' + (cal ? '1 to 256' : r.workers[0]) + ' workers, ' + shapeOf(r.pattern)[1];
+const snaps = listed.map((r, i) => { const older = listed.slice(i + 1), base = older.find((o) => o.pattern === r.pattern && o.from === r.from && !o.done);
+return { comment: r.comment || 'No comment', about: about(r) + (r.done ? ', stopped early' : '') + (base ? '. Compared with ' + base.at : ''), warn: older.length && !base ? 'Not compared: the older run used ' + shapeOf(older[0].pattern)[1] : '',
+cells: idList.map((x) => { const now = read(r, x.id); if (!now) return { cls: 'na', text: 'Not tested', was: '' };
+const then = base && read(base, x.id), old = then && then.text !== now.text ? 'was ' + then.text.replace('✓ ', '') + (then.guess ? ', calculated' : '') : '';
+return { ...now, was: now.gated && !then?.gated ? 'Floodgate added' + (old ? '; ' + old : '') : now.gated ? 'With Floodgate' : old }; }) }; });
+// (ai) The answer in one line, then the first thing to fix.
+const checked = pages.filter((x) => !x.skipped), failing = checked.filter((x) => (cal ? !run.workers.some((w) => x.byWorkers[w] && x.byWorkers[w].most === GOAL) : x.byWorkers[w0].most !== GOAL)), waiting = checked.filter((x) => x.rate && !failing.includes(x));
+const first = sorted.find((x) => failing.includes(x)), top = first ? first.cost.slice(0, 4).indexOf(Math.max(...first.cost.slice(0, 4))) : 0;
+const place = ['on the processor', 'in the database', 'in Redis', 'on other waiting, not the processor, database or Redis'][top];
+const verdict = cal ? (checked.length - failing.length) + ' of ' + checked.length + ' pages reach the goal without Floodgate, with up to 256 workers.'
+: failing.length ? 'No: ' + failing.length + ' of ' + checked.length + ' pages tested cannot handle 1,000 visitors in 10 seconds.' : checked.length < pages.length ? 'Not known yet: only ' + checked.length + ' of ' + pages.length + ' pages were tested.' : 'Yes: every page can handle 1,000 visitors in 10 seconds.';
+const fixFirst = cal ? '' : (first ? 'Fix first: ' + first.name + ', which spends most of its time ' + place + ' (' + num(first.cost[top]) + ' ms).' : '') + (waiting.length ? ' ' + waiting.map((x) => x.name).join(' and ') + (waiting.length > 1 ? ' pass' : ' passes') + ' because visitors wait in Floodgate.' : '');
+const startId = s.startOf[s.site] || site.start, startRun = runs.find((r) => r.id === startId), rules = s.rulesOf[s.site] || RULES;
+const typeRule = (i) => (e) => this.keep('rulesOf', rules.map((v, k) => (k === i ? e.target.value : v)));
+const goal = Math.max(1, Math.round(Number(goalText)) || 1), seconds = Math.max(1, Number(secondsText) || 1);
+const ladder = SIZES.filter((n) => n < goal); for (let n = 2000; n < goal && ladder.length < 12; n *= 2) ladder.push(n); ladder.push(goal);
+const draft = s.draft === null ? run.comment : s.draft, weak = sorted[0];
+const toggle = (on) => [on ? '#ffffff' : 'transparent', on ? 600 : 400];
+const [tenBg, tenWeight] = toggle(!one), [oneBg, oneWeight] = toggle(one), [snapsBg, snapsWeight] = toggle(!s.every), [everyBg, everyWeight] = toggle(s.every);
+const count = runs.filter((r) => r.comment).length;
+return {
+verdict, fixFirst, runGoal: num(GOAL), startName: startRun.at + (startRun.comment && startRun.comment !== 'Starting point' ? ' (' + startRun.comment + ')' : ''), canStart: startId !== run.id && !run.done, useStart: () => this.keep('startOf', run.id),
+rule0: rules[0], rule1: rules[1], rule2: rules[2], rule3: rules[3], typeRule0: typeRule(0), typeRule1: typeRule(1), typeRule2: typeRule(2), typeRule3: typeRule(3),
+mainQuestion: cal ? 'How many visitors can each page handle without Floodgate?' : 'Can each page handle 1,000 visitors in 10 seconds, as the site was on ' + run.at + '?',
+withGate: cal ? ' with Floodgate' : '',
+gateNote: cal ? 'Not needed: the page reaches the goal without Floodgate. No safe rate: the page failed even at the slowest rate tested. Auto test does not fill these boxes. To test one, select its page, then Test with Floodgate.'
+: 'Current settings: measured in this run. Forecast: what to expect if you add Floodgate to a page that fails. Not needed: the page reaches the goal without Floodgate.',
+rows, sel, snaps, isCal: cal, isTarget: !cal, siteName: site.name, address: site.address || '', serverWorkers: site.runs[0].workers[0],
+sites: Object.keys(SITES).map((id) => { const on = id === s.site, [bg, weight] = toggle(on); return { name: SITES[id].name, on, bg, weight, pick: () => this.show(id) }; }),
+tenBg, tenWeight, oneBg, oneWeight, snapsBg, snapsWeight, everyBg, everyWeight,
+goal: goalText, seconds: secondsText, typeGoal: (e) => this.keep('goalOf', e.target.value), typeSeconds: (e) => this.keep('secondsOf', e.target.value), nextSizes: ladder.map(num).join(', ') + (cal ? '' : '. After a failure, one halfway test'),
+runId: run.id, runList: runs.map((r) => ({ id: r.id, label: r.at + ': ' + (r.comment || 'no comment') + (r.done ? ' (stopped early)' : '') })),
+pickRun: (e) => { this.keep('runOf', e.target.value); this.setState({ draft: null }); }, draft, typeDraft: (e) => this.setState({ draft: e.target.value }),
+saveSnap: () => this.setState({ comments: { ...s.comments, [run.id]: draft.trim() }, draft: null }), saveLabel: run.comment ? 'Update comment' : 'Save as snapshot',
+runAbout: (run.done ? 'Stopped early: ' + run.done.length + ' of ' + pages.length + ' pages tested. ' : 'Finished: ' + pages.length + ' pages tested. ') + '1,000 visitors within 10 seconds, ' + shapeOf(run.pattern)[1] + ' arrivals, ' + (cal ? '1 to 256 PHP workers.' : run.workers[0] + ' PHP workers, as entered.'),
+differs: goal !== GOAL || seconds !== 10 || s.pattern !== run.pattern || rules.join() !== RULES.join() || startId !== run.from,
+cols: workers.map((n) => ({ n, word: n === 1 ? 'worker' : 'workers', width: cal ? '8.1%' : '14%' })), pageHead: cal ? 'Page' : 'Page, weakest first',
+weakest: weak.skipped ? 'not known' : weak.name + ', ' + (weak.byWorkers[w0].most ? show(weak.byWorkers[w0].most) : 'under ' + show(10)) + ' ' + unit + (run.done ? ' (only ' + run.done.length + ' of ' + pages.length + ' pages tested)' : ''),
+unit, hundred: show(100), sizeList: SIZES.slice(0, 6).map(show).join(', ') + ' and ' + show(GOAL),
+procedure: cal ? 'After a failure, the same surge is tested with twice the workers.' : 'Not seen means that no visitor was sent to a waiting page; Floodgate could still be set to start only when the site is busy. After the first failure, one more surge is tested halfway between the largest pass and the failure, for example 750 between 500 and 1,000. Equal pages are ranked by errors first, then by how far they went over the limits.',
+isTen: !one, isOne: one, showTen: () => this.setState({ perSecond: false }), showOne: () => this.setState({ perSecond: true }),
+pageCount: pages.length + ' pages', pageNames: pages.map((x) => x.name).join('; '),
+pageList: idList.map((x) => ({ ...x, admits: (runs[0].gate || {})[x.id] || '', access: x.signed ? 'Signed-in visitors' : 'Anyone', otherAccess: x.signed ? 'Anyone' : 'Signed-in visitors', removeLabel: 'Remove ' + x.name })),
+pagesOpen: s.pages, pagesClosed: !s.pages, editPages: s.pages && !cal, fixedPages: s.pages && cal, pagesTurn: s.pages ? '90deg' : '0deg', togglePages: () => this.fold('pages'),
+arrivalsOpen: s.arrivals, arrivalsClosed: !s.arrivals, arrivalsTurn: s.arrivals ? '90deg' : '0deg', toggleArrivals: () => this.fold('arrivals'),
+progressOpen: s.progress, progressClosed: !s.progress, progressTurn: s.progress ? '90deg' : '0deg', toggleProgress: () => this.fold('progress'), snapCount: count + (count === 1 ? ' snapshot' : ' snapshots'),
+isSnaps: !s.every, isEvery: s.every, onlySnaps: () => this.setState({ every: false }), everyRun: () => this.setState({ every: true }),
+measures: names.map((name, i) => ({ name, on: name === kind, bg: name === kind ? '#ffffff' : 'transparent', weight: name === kind ? 600 : 400, pick: () => this.setState({ measure: i }) })),
+measureNote: { 'Visitors handled': 'Each box is the most ' + unit + ' that passed, with the site as it was.', 'With Floodgate': 'Each box is the time until all 1,000 visitors are served. Dashed boxes are calculated, not tested.', 'Workers needed': 'Each box is the fewest PHP workers that passed the goal without Floodgate.', Baseline: 'Each box is the response time for a single visitor.' }[kind],
+picked: shapeOf(s.pattern)[1],
+patterns: SHAPES.map(([id, name, text, counts]) => { const on = id === s.pattern, top = Math.max(...counts), peak = top;
+return { name, about: text, on, peak: (id === 'even' || id === 'once' ? '' : 'about ') + num(Math.round(peak)), border: on ? '#2370cd' : '#d6d6d6', bg: on ? '#eef5fd' : '#ffffff', color: on ? '#2370cd' : '#9a9a9a',
+pick: () => this.choose(id), bars: counts.map((n) => ({ h: Math.round(100 * n / top) + '%' })) }; })
+};
+}
+}
+</script>
+</body>
+</html>

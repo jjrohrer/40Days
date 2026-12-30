@@ -1,0 +1,21 @@
+{
+    "name": "floodgate-demo/site",
+    "description": "A deliberately slow site for showing Floodgate before and after. Not for production.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^12.0",
+        "schooltwistchris/floodgate-adapter": "@dev"
+    },
+    "repositories": [
+        { "type": "path", "url": "../../floodgate/*floodgate/adapter" }
+    ],
+    "config": {
+        "optimize-autoloader": true,
+        "platform": { "php": "8.4.0" },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
