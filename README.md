@@ -18,9 +18,10 @@ On Redis it uses database 14 with its own prefix.
 
 ## Setup
 
-Needs Redis on port 6379, Herd's PHP 8.4 (set `PHP=/path/to/php` to use another), and the Floodgate repo at
+Needs Redis on port 6379, Herd's PHP 8.6 or newer (set `PHP=/path/to/php` to use another), and the Floodgate repo at
 `../floodgate/floodgate` (the last folder's name may have something in front of `floodgate`). If it lives elsewhere, set
-`FLOODGATE_PATH` and change the adapter path in `site/composer.json`.
+`FLOODGATE_PATH` and change the adapter path in `site/composer.json`. Floodgate is still on Laravel 12, which doesn't run on PHP 8.6, so it
+is started with Herd's PHP 8.4. Set `FLOODGATE_PHP` to use another.
 
 ```bash
 composer install --working-dir=../floodgate/floodgate
@@ -169,7 +170,7 @@ touch dashboard/database/database.sqlite
 php dashboard/artisan migrate
 npm install --prefix dashboard
 npm run build --prefix dashboard
-cd dashboard && herd link loadtest --isolate=8.4
+cd dashboard && herd link loadtest --isolate=8.6
 ```
 
 Then open http://loadtest.test. The report card shows how many visitors each page of a site handles, what failed first, and how long

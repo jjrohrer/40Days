@@ -45,7 +45,7 @@ ROOT = Path(os.environ.get("FLOODGATE_PATH")
 SITE = HERE / "site"
 RUN = HERE / ".run"
 TARGETS = HERE / "targets"
-HERD_PHP = Path.home() / "Library/Application Support/Herd/bin/php84"
+HERD_BIN = Path.home() / "Library/Application Support/Herd/bin"
 PAGE_MARK = "DEMO-PAGE-OK"
 GATE_PORT, SITE_PORT = 8801, 8802
 
@@ -492,7 +492,13 @@ def table(results):
 # --- servers ----------------------------------------------------------------
 
 def php():
-    return os.environ.get("PHP") or (str(HERD_PHP) if HERD_PHP.exists() else "php")
+    """For everything in this repo: PHP 8.6 or newer."""
+    return os.environ.get("PHP") or (str(HERD_BIN / "php86") if (HERD_BIN / "php86").exists() else "php")
+
+
+def floodgate_php():
+    """Floodgate is a separate app, still on Laravel 12, which can't start a session on PHP 8.6. Once it is on Laravel 13, use php() instead."""
+    return os.environ.get("FLOODGATE_PHP") or (str(HERD_BIN / "php84") if (HERD_BIN / "php84").exists() else php())
 
 
 def read_cost(resp):
@@ -645,8 +651,8 @@ class Servers:
             "FLOODGATE_SECRET": key(), "FLOODGATE_JOIN_MAX": str(self.join_max),
             "DEMO_QUEUE": "demo", "DEMO_RATE": str(a.rate), "DEMO_BURST": str(a.burst), "DEMO_SITE_URL": self.site_url,
         }
-        subprocess.run([php(), "artisan", "migrate", "--force", "--quiet"], cwd=ROOT, env=gate_env, check=True)
-        seeded = subprocess.run([php(), str(HERE / "seed.php")], cwd=ROOT, env=gate_env, check=True,
+        subprocess.run([floodgate_php(), "artisan", "migrate", "--force", "--quiet"], cwd=ROOT, env=gate_env, check=True)
+        seeded = subprocess.run([floodgate_php(), str(HERE / "seed.php")], cwd=ROOT, env=gate_env, check=True,
                                 stdout=subprocess.PIPE, universal_newlines=True).stdout
         public_key = re.search(r"PUBLIC_KEY=(\S+)", seeded).group(1)
         site_env = {
@@ -675,7 +681,7 @@ class Servers:
         extra = 2 if workers == 2 else workers - 1
         with open(run / f"{name}.log", "w") as log:
             server = subprocess.Popen(
-                [php(), "-S", f"{self.a.host}:{port}", str(router)], cwd=app / "public",
+                [floodgate_php() if name == "floodgate" else php(), "-S", f"{self.a.host}:{port}", str(router)], cwd=app / "public",
                 env={**env, "PHP_CLI_SERVER_WORKERS": str(extra)}, stdout=log, stderr=log, start_new_session=True)
         self.procs.append(server)
         if workers == 2:
