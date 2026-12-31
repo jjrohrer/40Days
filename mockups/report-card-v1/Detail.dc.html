@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>0.5-second delay, by number of workers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f9f9f9}
+a{color:#191919}a:hover{color:#2370cd}
+.t{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:left;vertical-align:middle;padding:8px 12px;border-bottom:1px solid #e7e7e7;height:44px}
+.t thead th{color:#5c5c5c;font-weight:500;font-size:13px}
+.t tbody th{font-weight:600}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t small{display:block;font-size:13px;color:#5c5c5c}.t .me{background:#eef5fd}
+.c{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:5px 8px;border-radius:5px;border:1px solid transparent}
+.pass{background:#e3f3e7;color:#14592a}.fail{background:#fce8e7;color:#a3201f}
+.na{color:#5c5c5c}
+button{font:inherit;color:#191919;border:1px solid #c2c2c2;border-radius:6px;background:#fff;min-height:44px;padding:0 14px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 28px 32px; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div style="flex: 1 1 480px">
+<h1 style="margin: 0; font-size: 24px">0.5-second delay</h1>
+<p style="margin: 2px 0 0; color: #5c5c5c">Goal: 1,000 visitors within 10 seconds</p>
+</div>
+<button type="button">Auto test this page</button>
+<button type="button">Back to all pages</button>
+</div>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px; overflow-x: auto">
+<h2 style="margin: 0 0 12px; font-size: 26px; line-height: 1.25">Reaches the goal with 64 workers, or with fewer workers and Floodgate</h2>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width: 16%">PHP workers</th>
+<th scope="col" style="width: 26%">Largest surge without Floodgate</th>
+<th scope="col" style="width: 24%">1,000 visitors without Floodgate</th>
+<th scope="col" style="width: 34%">1,000 visitors with Floodgate</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>10 <small>Failed at 25</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 55 per minute<small>Last visitor served after 18 min</small></td></tr>
+<tr><th scope="row">2</th><td>25 <small>Failed at 50</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 110 per minute<small>Last visitor served after 9 min</small></td></tr>
+<tr><th scope="row">4</th><td>50 <small>Failed at 100</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 220 per minute<small>Last visitor served after 5 min</small></td></tr>
+<tr><th scope="row">8</th><td>100 <small>Failed at 250</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 440 per minute<small>Last visitor served after 2 min 19 s</small></td></tr>
+<tr><th scope="row">16</th><td>250 <small>Failed at 500</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 880 per minute<small>Last visitor served after 1 min 10 s</small></td></tr>
+<tr><th scope="row">32</th><td>500 <small>Failed at 1,000</small></td><td><span class="c fail">✕ Does not pass</span></td><td><span class="c pass">✓ Passed</span> at 1,760 per minute<small>Last visitor served after 35 s</small></td></tr>
+<tr><th scope="row">64</th><td>1,000</td><td><span class="c pass">✓ Passed</span></td><td class="na">Not needed</td></tr>
+<tr><th scope="row">128</th><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td></tr>
+<tr><th scope="row">256</th><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td></tr>
+<tr><th scope="row">512</th><td class="na">Not available<small>This Mac has memory for about 350 workers</small></td><td class="na">Not available</td><td class="na">Not available</td></tr>
+</tbody>
+</table>
+</section>
+<p style="margin: 0; font-size: 13px; color: #5c5c5c">Passed means no errors, 95% of responses within 1 s and all within 2 s (2× and 4× the baseline for slow pages). A page that fails with a smaller surge is not tested with 1,000 visitors.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

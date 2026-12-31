@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report card overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f9f9f9}
+a{color:#191919}a:hover{color:#2370cd}
+.t,.q{width:100%;min-width:1060px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:left;vertical-align:middle;padding:8px 10px;border-bottom:2px solid #fff;border-right:2px solid #fff;height:36px}
+.q th,.q td{text-align:left;vertical-align:middle;padding:8px 10px;height:32px;border-bottom:1px solid #e7e7e7}
+.t thead th,.q thead th{color:#5c5c5c;font-weight:500;font-size:13px}
+.t thead b,.q thead b{display:block;font-size:18px;color:#191919}
+.t tbody th,.q tbody th{font-weight:600;padding-left:0}
+.t .na,.q .na{color:#5c5c5c;font-size:13px}
+.t .x,.q .x{color:#5c5c5c;font-size:13px;background:repeating-linear-gradient(135deg,#f6f6f6 0 6px,#ededed 6px 12px)}
+.v0{background:#f0918c}.v1{background:#f3a5a0}.v2{background:#f6b9b5}.v3{background:#f8cac7}.v4{background:#fad8d6}.v5{background:#fce5e3}.v6{background:#fef1f0}
+.v0::before,.v1::before,.v2::before,.v3::before,.v4::before,.v5::before,.v6::before{content:'✕ ';color:#7a1211;font-weight:700}
+.t td.v0{font-size:13px;padding:8px 6px;white-space:nowrap}
+.g1{background:#eef8f0}.g2{background:#d9efdf}.g3{background:#bfe3c9}.g4{background:#9fd4ae}.g5{background:#7cc48f}
+.q tbody td{border-right:2px solid #fff}
+.ok{background:#14592a;color:#fff;font-weight:600}
+button,input{font:inherit;color:#191919;border:1px solid #c2c2c2;border-radius:6px;background:#fff}
+button{min-height:44px;padding:0 14px}input{width:76px;height:44px;padding:0 8px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 28px 32px; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 24px">Report card: calibration site, local</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<label>Goal <input type="number" value="1000"> visitors</label>
+<label>within <input type="number" value="10"> seconds</label>
+<label>Test up to <input type="number" value="256"> PHP workers</label>
+<button type="button" style="margin-left: auto; background: #2370cd; border-color: #2370cd; color: #fff; font-weight: 600">Auto test all pages</button>
+</div>
+<section style="padding: 14px 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<h2 style="margin: 0 0 6px; font-size: 17px">Pass criteria</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div><strong>All pages:</strong> no errors</div>
+<div><strong>Fast pages:</strong> 95% within <input type="number" value="1" aria-label="Seconds for 95% of fast pages"> s, all within <input type="number" value="2" aria-label="Seconds for all fast pages"> s</div>
+<div><strong>Slow pages:</strong> 95% within <input type="number" value="2" aria-label="Times baseline for 95% of slow pages">× baseline, all within <input type="number" value="4" aria-label="Times baseline for all slow pages">× baseline</div>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5c5c5c">Breaking any rule is a failure. The baseline is the response time for a single visitor. The longer of the fast and slow limits applies. Time in the Floodgate queue does not count.</p>
+</section>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.25">How many visitors can each page handle without Floodgate?</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin: 14px 0 16px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600"><span style="padding: 5px 13px; border: 1px solid #8a8a8a; font-weight: 400">{{v100}}</span><span>= most {{unit}} that passed</span></div>
+<div style="display: flex; align-items: center; gap: 10px"><span class="ok" style="padding: 6px 14px">✓</span> Passes the goal</div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="padding: 6px 22px; background: linear-gradient(90deg, #fef1f0, #f0918c); color: #7a1211; font-weight: 700">✕</span> Fails the goal; darker is further from it</div>
+<div role="group" aria-label="Show visitors" style="display: flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px; background: #ececec; border-radius: 8px">
+<button type="button" onClick="{{showTen}}" aria-pressed="{{isTen}}" style="border: 0; background: {{tenBg}}; font-weight: {{tenWeight}}">Per 10 seconds</button>
+<button type="button" onClick="{{showOne}}" aria-pressed="{{isOne}}" style="border: 0; background: {{oneBg}}; font-weight: {{oneWeight}}">Per second</button>
+</div>
+</div>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width: 19%">Page</th>
+<th scope="col" style="width: 8%"><b>1</b>worker</th>
+<th scope="col" style="width: 8%"><b>2</b>workers</th>
+<th scope="col" style="width: 8%"><b>4</b>workers</th>
+<th scope="col" style="width: 8%"><b>8</b>workers</th>
+<th scope="col" style="width: 8%"><b>16</b>workers</th>
+<th scope="col" style="width: 8%"><b>32</b>workers</th>
+<th scope="col" style="width: 8%"><b>64</b>workers</th>
+<th scope="col" style="width: 8%"><b>128</b>workers</th>
+<th scope="col" style="width: 8%"><b>256</b>workers</th>
+<th scope="col" style="width: 9%"><b>512</b>workers</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#">No added delay</a></th><td class="ok">✓ {{v1000}}</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">0.5-second delay</a></th><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v5">{{v250}}</td><td class="v6">{{v500}}</td><td class="ok">✓ {{v1000}}</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">Processor-bound, 0.5 seconds</a></th><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v4">{{v100}}</td><td class="v4">{{v100}}</td><td class="v4">{{v100}}</td><td class="v4">{{v100}}</td><td class="v4">{{v100}}</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">1-second delay</a></th><td class="v1">{{v10}}</td><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v5">{{v250}}</td><td class="v6">{{v500}}</td><td class="ok">✓ {{v1000}}</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">2-second delay</a></th><td class="v0">Under {{v10}}</td><td class="v1">{{v10}}</td><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v5">{{v250}}</td><td class="v6">{{v500}}</td><td class="ok">✓ {{v1000}}</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">5-second delay</a></th><td class="v0">Under {{v10}}</td><td class="v0">Under {{v10}}</td><td class="v1">{{v10}}</td><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v5">{{v250}}</td><td class="v6">{{v500}}</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">10-second delay</a></th><td class="v0">Under {{v10}}</td><td class="v0">Under {{v10}}</td><td class="v0">Under {{v10}}</td><td class="v1">{{v10}}</td><td class="v2">{{v25}}</td><td class="v3">{{v50}}</td><td class="v4">{{v100}}</td><td class="v5">{{v250}}</td><td class="v6">{{v500}}</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 14px"><strong>Why 512 is not available:</strong> this Mac has memory for about 350 workers.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #5c5c5c">Surge sizes tested: {{v10}}, {{v25}}, {{v50}}, {{v100}}, {{v250}}, {{v500}} and {{v1000}} {{unit}}. Every surge lasts 10 seconds.</p>
+</section>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.25">With Floodgate, how long until all 1,000 visitors are served?</h2>
+<p style="margin: 4px 0 12px; color: #5c5c5c">Each box is the time until the last visitor is served, by number of PHP workers on the site.</p>
+<div style="display: flex; align-items: center; gap: 10px; margin: 0 0 14px"><span style="width: 56px; height: 32px; background: linear-gradient(90deg, #eef8f0, #7cc48f)"></span> Passes all the criteria above; darker is a shorter wait</div>
+<table class="q">
+<thead><tr>
+<th scope="col" style="width: 19%">Page</th>
+<th scope="col" style="width: 8%"><b>1</b>worker</th>
+<th scope="col" style="width: 8%"><b>2</b>workers</th>
+<th scope="col" style="width: 8%"><b>4</b>workers</th>
+<th scope="col" style="width: 8%"><b>8</b>workers</th>
+<th scope="col" style="width: 8%"><b>16</b>workers</th>
+<th scope="col" style="width: 8%"><b>32</b>workers</th>
+<th scope="col" style="width: 8%"><b>64</b>workers</th>
+<th scope="col" style="width: 8%"><b>128</b>workers</th>
+<th scope="col" style="width: 8%"><b>256</b>workers</th>
+<th scope="col" style="width: 9%"><b>512</b>workers</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#">No added delay</a></th><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">0.5-second delay</a></th><td class="g2">18 min</td><td class="g3">9 min</td><td class="g3">5 min</td><td class="g4">2 min 19 s</td><td class="g4">1 min 10 s</td><td class="g5">35 s</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">Processor-bound, 0.5 seconds</a></th><td class="g2">20 min</td><td class="g3">10 min</td><td class="g3">5 min</td><td class="g4">2 min 29 s</td><td class="g4">1 min 40 s</td><td class="g4">1 min 40 s</td><td class="g4">1 min 40 s</td><td class="g4">1 min 40 s</td><td class="g4">1 min 40 s</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">1-second delay</a></th><td class="g2">38 min</td><td class="g2">19 min</td><td class="g3">10 min</td><td class="g4">4 min 47 s</td><td class="g4">2 min 25 s</td><td class="g4">1 min 10 s</td><td class="g5">35 s</td><td class="na">Not needed</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">2-second delay</a></th><td class="g2">50 min</td><td class="g2">25 min</td><td class="g3">13 min</td><td class="g3">6 min</td><td class="g4">3 min</td><td class="g4">1 min 35 s</td><td class="g5">50 s</td><td class="g5">25 s</td><td class="na">Not needed</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">5-second delay</a></th><td class="g1">2 hours</td><td class="g1">1 hour</td><td class="g2">31 min</td><td class="g2">16 min</td><td class="g3">8 min</td><td class="g4">4 min</td><td class="g4">2 min</td><td class="g4">1 min</td><td class="g5">30 s</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+<tr><th scope="row"><a href="#">10-second delay</a></th><td class="g1">3 hours</td><td class="g1">1.5 hours</td><td class="g2">45 min</td><td class="g2">22 min</td><td class="g3">11 min</td><td class="g3">6 min</td><td class="g4">3 min</td><td class="g4">1 min 25 s</td><td class="g5">45 s</td><td class="x" title="This Mac has memory for about 350 workers">Not available</td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 13px; color: #5c5c5c">Not needed: the page reaches the goal without Floodgate. Select a page for its Floodgate settings.</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1660}}'>
+class Component extends DCLogic {
+state = { perSecond: false };
+renderVals() {
+const one = this.state.perSecond;
+const vals = {
+unit: one ? 'visitors per second' : 'visitors per 10 seconds',
+isTen: !one, isOne: one,
+tenBg: one ? 'transparent' : '#ffffff', oneBg: one ? '#ffffff' : 'transparent',
+tenWeight: one ? 400 : 600, oneWeight: one ? 600 : 400,
+showTen: () => this.setState({ perSecond: false }),
+showOne: () => this.setState({ perSecond: true })
+};
+[10, 25, 50, 100, 250, 500, 1000].forEach((n) => { vals['v' + n] = (one ? n / 10 : n).toLocaleString('en-US'); });
+return vals;
+}
+}
+</script>
+</body>
+</html>

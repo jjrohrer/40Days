@@ -1,0 +1,9 @@
+{
+    "name": "Sample site",
+    "url": "http://127.0.0.1:8802/protected",
+    "expect": "DEMO-PAGE-OK",
+    "visitors": 1000,
+    "ramp": 10,
+    "managed": true,
+    "notes": "The site in this repo. 'compare' starts and stops it; 'flood' needs 'serve' running first."
+}

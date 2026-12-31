@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Target application</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f9f9f9}
+a{color:#191919}a:hover{color:#2370cd}
+.t{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:left;padding:10px 12px;border-bottom:2px solid #fff;border-right:2px solid #fff;height:44px;background:#f6f6f6}
+.t th,.t .w{background:#fff}
+.t thead th{color:#5c5c5c;font-weight:500;font-size:13px}
+.t thead b{display:block;font-size:18px;color:#191919}
+.t tbody th{font-weight:600;padding-left:0}
+.t small{display:block;font-size:13px;font-weight:400;color:#5c5c5c}
+.t .p{background:#e3f3e7;color:#14592a;font-weight:600}.t .f{background:#fce8e7;color:#a3201f;font-weight:600}
+button,input{font:inherit;color:#191919;border:1px solid #c2c2c2;border-radius:6px;background:#fff}
+button{min-height:44px;padding:0 14px}input{width:76px;height:44px;padding:0 8px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 28px 32px; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 24px">Report card: target application</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<label>Address <input type="url" value="https://[YOUR SITE]" style="width: 240px"></label>
+<label>Goal <input type="number" value="1000"> visitors</label>
+<label>within <input type="number" value="10"> seconds</label>
+<button type="button" style="margin-left: auto; background: #2370cd; border-color: #2370cd; color: #fff; font-weight: 600">Auto test all pages</button>
+</div>
+<section style="padding: 14px 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<h2 style="margin: 0 0 6px; font-size: 17px">Pass criteria</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div><strong>All pages:</strong> no errors</div>
+<div><strong>Fast pages:</strong> 95% within <input type="number" value="1" aria-label="Seconds for 95% of fast pages"> s, all within <input type="number" value="2" aria-label="Seconds for all fast pages"> s</div>
+<div><strong>Slow pages:</strong> 95% within <input type="number" value="2" aria-label="Times baseline for 95% of slow pages">× baseline, all within <input type="number" value="4" aria-label="Times baseline for all slow pages">× baseline</div>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5c5c5c">Breaking any rule is a failure. The baseline is the response time for a single visitor. The longer of the fast and slow limits applies. Time in the Floodgate queue does not count.</p>
+</section>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.25">What the server handles as deployed</h2>
+<p style="margin: 4px 0 16px; color: #5c5c5c">Each page starts with 10 visitors within 10 seconds and stops at the first failure.</p>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width: 15%">Page</th>
+<th scope="col" style="width: 12%">Single visitor</th>
+<th scope="col" style="width: 7%"><b>10</b>visitors</th>
+<th scope="col" style="width: 7%"><b>25</b>visitors</th>
+<th scope="col" style="width: 7%"><b>50</b>visitors</th>
+<th scope="col" style="width: 7%"><b>100</b>visitors</th>
+<th scope="col" style="width: 7%"><b>250</b>visitors</th>
+<th scope="col" style="width: 7%"><b>500</b>visitors</th>
+<th scope="col" style="width: 7%"><b>1,000</b>visitors</th>
+<th scope="col" style="width: 24%">1,000 visitors with Floodgate</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">Home<small>/</small></th><td class="w">120 ms</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="w">Not needed</td></tr>
+<tr><th scope="row">Sign in<small>/login</small></th><td class="w">480 ms</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="p">✓</td><td class="f">✕</td><td><br></td><td><br></td><td class="w">✓ 400 per minute<small>Last visitor after 2 min 30 s</small></td></tr>
+<tr><th scope="row">Reports<small>/reports</small></th><td class="w">2.1 s</td><td class="p">✓</td><td class="p">✓</td><td class="f">✕</td><td><br></td><td><br></td><td><br></td><td><br></td><td class="w"><button type="button">Find admit rate</button></td></tr>
+</tbody>
+</table>
+<div style="margin-top: 16px"><button type="button">Add a page</button></div>
+</section>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<h2 style="margin: 0 0 8px; font-size: 17px">Server configuration tested</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<label>PHP workers, if known <input type="number" value="8"></label>
+<span style="color: #5c5c5c">Recorded with the results. This does not change the server.</span>
+<button type="button">Compare with another configuration</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

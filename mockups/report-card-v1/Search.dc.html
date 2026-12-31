@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto test running</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#f9f9f9}
+a{color:#191919}a:hover{color:#2370cd}
+.t{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:left;padding:10px 12px;border-bottom:2px solid #fff;border-right:2px solid #fff;height:30px;background:#f6f6f6}
+.t th{background:#fff}
+.t thead th{color:#5c5c5c;font-weight:500;font-size:13px}
+.t thead b{display:block;font-size:18px;color:#191919}
+.t tbody th{font-weight:600;padding-left:0}
+.t .p{background:#e3f3e7;color:#14592a;font-weight:600}.t .f{background:#fce8e7;color:#a3201f;font-weight:600}
+.t .r{background:#2370cd;color:#fff;font-weight:600}
+button{font:inherit;color:#191919;border:1px solid #c2c2c2;border-radius:6px;background:#fff;min-height:44px;padding:0 14px}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 28px 32px; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div style="flex: 1 1 480px">
+<h1 style="margin: 0; font-size: 24px">Auto test: calibration site, local</h1>
+<p style="margin: 2px 0 0; color: #5c5c5c">Page 2 of 7. Finished pages are saved if you stop.</p>
+</div>
+<button type="button">Stop test</button>
+</div>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px; overflow-x: auto">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.25">0.5-second delay: testing 250 visitors with 16 workers</h2>
+<p style="margin: 4px 0 16px; color: #5c5c5c">Run 9 of at most 15, without Floodgate</p>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width: 16%">Visitors in 10 seconds</th>
+<th scope="col" style="width: 9%"><b>1</b>worker</th>
+<th scope="col" style="width: 9%"><b>2</b>workers</th>
+<th scope="col" style="width: 9%"><b>4</b>workers</th>
+<th scope="col" style="width: 9%"><b>8</b>workers</th>
+<th scope="col" style="width: 9%"><b>16</b>workers</th>
+<th scope="col" style="width: 9%"><b>32</b>workers</th>
+<th scope="col" style="width: 9%"><b>64</b>workers</th>
+<th scope="col" style="width: 9%"><b>128</b>workers</th>
+<th scope="col" style="width: 9%"><b>256</b>workers</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row">10</th><td class="p">✓ Passed</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">25</th><td class="f">✕ Failed</td><td class="p">✓ Passed</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">50</th><td><br></td><td class="f">✕ Failed</td><td class="p">✓ Passed</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">100</th><td><br></td><td><br></td><td class="f">✕ Failed</td><td class="p">✓ Passed</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">250</th><td><br></td><td><br></td><td><br></td><td class="f">✕ Failed</td><td class="r">Testing</td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">500</th><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+<tr><th scope="row">1,000, the goal</th><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 14px">512 workers is not tested: this Mac has memory for about 350.</p>
+</section>
+<section style="padding: 20px; background: #fff; border: 1px solid #e2e2e2; border-radius: 10px">
+<h2 style="margin: 0 0 8px; font-size: 17px">How the auto test chooses the next run</h2>
+<ul style="margin: 0; padding-left: 20px">
+<li><strong>Passed:</strong> no errors, 95% of responses within 1 s and all within 2 s (2× and 4× the baseline for slow pages). Increase the visitors.</li>
+<li><strong>Failed:</strong> any of those rules was broken. Stop the run and increase the workers.</li>
+<li><strong>Blank cells</strong> are skipped. Fewer visitors or more workers are assumed to do at least as well.</li>
+<li><strong>The page is finished</strong> when it reaches the goal or the maximum number of workers.</li>
+</ul>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

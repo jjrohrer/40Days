@@ -1,0 +1,15 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "esbuild resources/js/report.jsx --bundle --minify --jsx=automatic --target=es2020 --outfile=public/report.js",
+        "test": "node --test resources/js/model.test.js"
+    },
+    "dependencies": {
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0"
+    }
+}
